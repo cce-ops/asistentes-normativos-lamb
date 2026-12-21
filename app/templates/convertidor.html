@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Archivo → Markdown{% endblock %}
+{% block header_title %}📄 Archivo → Markdown{% endblock %}
+{% block header_sub %}Sube un PDF, Word o PowerPoint y conviértelo a Markdown sin APIs ni claves{% endblock %}
+{% block content %}
+{% include "nav_asistentes.html" %}
+
+<div class="card" style="max-width:900px;margin:0 auto">
+  <p class="small">Sube un <strong>PDF, Word (.docx) o PowerPoint (.pptx)</strong> y conviértelo a Markdown con MarkItDown de Microsoft. <strong>No necesitas ninguna API ni clave.</strong></p>
+
+  <div class="dropzone" id="dropzone">
+    <input type="file" id="file" accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.html,.htm" />
+    <div style="font-size:15px;font-weight:700;margin-bottom:6px">📂 Arrastra un archivo o haz clic para seleccionar</div>
+    <div class="hint" id="formatos">Formatos: PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, HTML. Máximo 50 MB.</div>
+  </div>
+
+  <div id="estado" class="small" style="margin:10px 0"></div>
+
+  <div id="resultado" class="hidden">
+    <div class="grid" id="metricas" style="margin:12px 0"></div>
+    <div id="avisos"></div>
+    <div class="chart-title">Vista previa <span id="info-preview" class="small"></span></div>
+    <textarea id="markdown" rows="16" readonly style="font-family:ui-monospace,monospace;font-size:12px"></textarea>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn pri" onclick="descargar()">⬇ Descargar .md</button>
+      <button class="btn secondary" onclick="limpiar()">Convertir otro archivo</button>
+    </div>
+  </div>
+
+  <details class="ayuda" style="margin-top:16px"><summary>¿Necesito alguna API?</summary>
+    <ul class="small">
+      <li><strong>No.</strong> MarkItDown funciona sin internet ni claves.</li>
+      <li>Solo necesitas el servidor (aquí ya está desplegado).</li>
+      <li>La conversión corre en el servidor, no en tu navegador. El archivo no se envía a APIs de terceros.</li>
+      <li>Opcional (solo para OCR avanzado o audio): Azure Document Intelligence, OpenAI Whisper… Para PDF/Word/PowerPoint normales no hace falta.</li>
+      <li>Imágenes sueltas y formatos legacy (.doc/.xls) no están soportados en esta app.</li>
+    </ul>
+  </details>
+  <p class="small" style="margin-top:12px">👆 Sube un archivo para empezar. Ejemplo: <span class="mono">informe.pdf</span>, <span class="mono">tesis.docx</span>, <span class="mono">slides.pptx</span>.</p>
+</div>
+
+<script>window.sessionToken = {{ session_token|tojson }};</script>
+<script src="/static/convertidor.js"></script>
+{% endblock %}

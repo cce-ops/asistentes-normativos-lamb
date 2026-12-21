@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Asistente REBT{% endblock %}
+{% block header_title %}⚡ Asistente REBT — Reglamento Electrotécnico para Baja Tensión{% endblock %}
+{% block header_sub %}RD 842/2002 · ITC-BT-01 a BT-52 · Texto consolidado 03/09/2025{% endblock %}
+{% block content %}
+{% include "nav_asistentes.html" %}
+
+<div class="tabs5" role="tablist">
+  <button class="tab active" data-tab="cargas" onclick="mostrar('cargas')">Cargas y cuadro</button>
+  <button class="tab" data-tab="protecciones" onclick="mostrar('protecciones')">Protecciones y tierra</button>
+  <button class="tab" data-tab="clasificador" onclick="mostrar('clasificador')">Documental e inspecciones</button>
+  <button class="tab" data-tab="ve" onclick="mostrar('ve')">Recarga VE</button>
+  <button class="tab" data-tab="tablas" onclick="mostrar('tablas')">Tablas e ITC</button>
+  <button class="tab" data-tab="docs" onclick="mostrar('docs')">Documentación</button>
+  <button class="tab" data-tab="normas" onclick="mostrar('normas')">Normativa</button>
+</div>
+
+<!-- CARGAS -->
+<section id="cargas" class="panel active">
+  <div class="card">
+    <h3>Previsión de cargas (ITC-BT-10) y cuadro general (BT-17 / BT-25)</h3>
+    <div class="grid">
+      <div><label>Número de viviendas (n)</label><input id="nViv" type="number" value="10" /></div>
+      <div><label>Potencia prevista por vivienda (W)</label><input id="potViv" type="number" value="5750" /></div>
+      <div><label>Servicios generales (W)</label><input id="servGen" type="number" placeholder="Ej. 8000" /></div>
+      <div><label>Locales comercales/oficinas (m²)</label><input id="locCom" type="number" placeholder="Ej. 120" /></div>
+      <div><label>Garaje (m²)</label><input id="garaje" type="number" placeholder="Ej. 300" /></div>
+      <div><label>Tipo de garaje</label><select id="garTipo"><option value="natural">Ventilación natural (10 W/m²)</option><option value="forzada">Ventilación forzada (20 W/m²)</option></select></div>
+      <div><label>Plazas de estacionamiento (VE)</label><input id="plazasVE" type="number" placeholder="Ej. 40" /></div>
+      <div><label>Potencia por estación de recarga (W)</label><input id="potVE" type="number" value="3680" /></div>
+      <div><label>Suministro</label><select id="suministro"><option value="tri">Trifásico 400 V</option><option value="mono">Monofásico 230 V</option></select></div>
+      <div><label>Número de circuitos</label><input id="nCircuitos" type="number" value="10" /></div>
+      <div><label>Esquema</label><select id="esquema"><option value="TN">TN</option><option value="TN-S">TN-S</option><option value="TN-C">TN-C</option><option value="TN-C-S">TN-C-S</option><option value="TT">TT</option><option value="IT">IT</option></select></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;font-weight:400">
+      <label style="display:flex;gap:5px;align-items:center"><input id="electAlta" type="checkbox" style="width:auto" /> Electrificación elevada</label>
+      <label style="display:flex;gap:5px;align-items:center"><input id="tarifaNoct" type="checkbox" style="width:auto" /> Tarifa nocturna</label>
+      <label style="display:flex;gap:5px;align-items:center"><input id="conSPL" type="checkbox" style="width:auto" /> Recarga VE con SPL</label>
+    </div>
+    <button class="btn pri" style="margin-top:12px" onclick="calcular('cargas')">Calcular cargas y cuadro</button>
+  </div>
+  <div class="card" id="res-cargas" style="display:none"></div>
+</section>
+
+<!-- PROTECCIONES -->
+<section id="protecciones" class="panel hidden">
+  <div class="card">
+    <h3>Comprobación del corte automático (ITC-BT-24)</h3>
+    <div class="grid">
+      <div><label>Esquema</label><select id="p-esquema"><option value="TN">TN</option><option value="TT">TT</option><option value="IT">IT</option></select></div>
+      <div><label>Tensión U0 (V)</label><input id="p-U0" type="number" value="230" /></div>
+      <div><label>Impedancia Zs / RA (Ω)</label><input id="p-Zs" type="number" step="0.01" /></div>
+      <div><label>Corriente que asegura el corte Ia (A)</label><input id="p-Ia" type="number" /></div>
+      <div><label>Neutro distribuido (IT)</label><select id="p-neutro"><option value="no">No</option><option value="si">Sí</option></select></div>
+    </div>
+    <button class="btn pri" style="margin-top:12px" onclick="calcular('proteccion')">Comprobar corte</button>
+  </div>
+  <div class="card" id="res-proteccion" style="display:none"></div>
+  <div class="card">
+    <h3>Sección de conductor por caída de tensión (BT-19.2.2.2)</h3>
+    <div class="grid">
+      <div><label>Intensidad I (A)</label><input id="s-I" type="number" /></div>
+      <div><label>Potencia P (W)</label><input id="s-P" type="number" /></div>
+      <div><label>Longitud L (m)</label><input id="s-L" type="number" /></div>
+      <div><label>Caída de tensión máx. (%)</label><input id="s-dv" type="number" value="3" /></div>
+      <div><label>Suministro</label><select id="s-sum"><option value="tri">Trifásico</option><option value="mono">Monofásico</option></select></div>
+      <div><label>Material</label><select id="s-mat"><option value="cu">Cobre</option><option value="al">Aluminio</option></select></div>
+      <div><label>Cos φ</label><input id="s-cos" type="number" value="1" /></div>
+    </div>
+    <button class="btn pri" style="margin-top:12px" onclick="calcular('seccion')">Calcular sección</button>
+    <div id="res-seccion" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h3>Resistencia de toma de tierra (BT-18)</h3>
+    <div class="grid">
+      <div><label>Resistividad ρ (Ω·m)</label><input id="t-rho" type="number" /></div>
+      <div><label>Longitud L (m)</label><input id="t-L" type="number" /></div>
+      <div><label>Perímetro P (m, placa/malla)</label><input id="t-perimetro" type="number" /></div>
+      <div><label>Tipo de electrodo</label><select id="t-tipo"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option><option value="placa">Placa/malla</option></select></div>
+      <div><label>Ia (A, para Rmax = 50/Ia)</label><input id="t-Ia" type="number" /></div>
+    </div>
+    <button class="btn pri" style="margin-top:12px" onclick="calcular('tierra')">Calcular</button>
+    <div id="res-tierra" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- DOCUMENTAL -->
+<section id="clasificador" class="panel hidden">
+  <div class="card">
+    <h3>Proyecto o memoria técnica según grupo (ITC-BT-04)</h3>
+    <div class="grid">
+      <div><label>Grupo de instalación</label><select id="d-grupo"></select></div>
+      <div><label>Potencia (W)</label><input id="d-pot" type="number" /></div>
+      <div><label>Exterior</label><select id="d-exterior"><option value="no">No</option><option value="si">Sí</option></select></div>
+      <div><label>Modo de carga 4 (VE)</label><select id="d-modo4"><option value="no">No</option><option value="si">Sí</option></select></div>
+    </div>
+    <button class="btn pri" style="margin-top:12px" onclick="calcular('doc')">Comprobar</button>
+    <div id="res-doc" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- RECARGA VE -->
+<section id="ve" class="panel hidden">
+  <div class="card">
+    <h3>Escalones de potencia para recarga VE (ITC-BT-52)</h3>
+    <div class="grid">
+      <div><label>Caso</label><select id="v-caso"><option value="uni">Vivienda unifamiliar (tabla 1)</option><option value="cole">Colectivo trifásico (tabla 2)</option></select></div>
+      <div><label>Escalón</label><select id="v-escalon"></select></div>
+    </div>
+    <button class="btn pri" style="margin-top:12px" onclick="calcular('ve')">Consultar</button>
+    <div id="res-ve" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- TABLAS E ITC -->
+<section id="tablas" class="panel hidden">
+  <div class="card"><h3>Índice de las ITC-BT (01 a 52)</h3><div id="lista-itcs" style="max-height:420px;overflow:auto"></div></div>
+  <div class="card"><h3>Tablas de la norma</h3><div id="lista-tablas" style="max-height:420px;overflow:auto"></div></div>
+</section>
+
+<!-- DOCUMENTACIÓN -->
+<section id="docs" class="panel hidden">
+  <div class="card">
+    <h3>Lista de control documental</h3>
+    <div style="display:flex;gap:8px"><button class="btn btn-sm secondary" onclick="window.print()">Imprimir</button></div>
+    <div id="checklist-rebt" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- NORMATIVA -->
+<section id="normas" class="panel hidden">
+  <div class="card"><h3>Normativa</h3><div id="lista-normas"></div><h3 style="margin-top:12px">Normas UNE citadas</h3><div id="lista-normas-une"></div></div>
+</section>
+
+<p class="small" style="margin-top:14px">Herramienta de apoyo técnico y didáctico. No sustituye al proyecto o memoria firmados por técnico competente, ni a la interpretación de la Administración. Verifica siempre el texto consolidado vigente.</p>
+
+<script>window.sessionToken = {{ session_token|tojson }};</script>
+<script src="/static/rebt.js"></script>
+{% endblock %}

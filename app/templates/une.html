@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Asistente UNE 157001:2014{% endblock %}
+{% block header_title %}📐 Asistente UNE 157001:2014{% endblock %}
+{% block header_sub %}Criterios generales para la elaboración formal de los documentos que constituyen un proyecto técnico (AENOR, junio 2014){% endblock %}
+{% block content %}
+{% include "nav_asistentes.html" %}
+
+<div class="tabs5" role="tablist">
+  <button class="tab active" data-tab="estructura" onclick="mostrar('estructura')">Estructura documental</button>
+  <button class="tab" data-tab="memoria" onclick="mostrar('memoria')">Memoria</button>
+  <button class="tab" data-tab="anexos" onclick="mostrar('anexos')">Anexos</button>
+  <button class="tab" data-tab="planos" onclick="mostrar('planos')">Planos</button>
+  <button class="tab" data-tab="pliego" onclick="mostrar('pliego')">Pliego</button>
+  <button class="tab" data-tab="medpres" onclick="mostrar('medpres')">Mediciones y presupuesto</button>
+  <button class="tab" data-tab="normas" onclick="mostrar('normas')">Normas de consulta</button>
+  <button class="tab" data-tab="glosario" onclick="mostrar('glosario')">Definiciones</button>
+  <button class="tab" data-tab="verificador" onclick="mostrar('verificador')">Verificador</button>
+  <button class="tab" data-tab="docs" onclick="mostrar('docs')">Documentación</button>
+</div>
+
+<!-- 1. ESTRUCTURA DOCUMENTAL -->
+<section id="estructura" class="panel active">
+  <div class="card">
+    <h3>4.1 Estructura documental</h3>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th>#</th><th>Documento</th><th>Función</th></tr></thead><tbody id="tbDocs"></tbody></table></div>
+    <h3 style="margin-top:14px">Requisitos generales de presentación (4.2)</h3><ul id="reqGen"></ul>
+    <h3 style="margin-top:14px">Información inicial que debe figurar en el proyecto</h3><ul id="infoIni"></ul>
+  </div>
+  <div class="card">
+    <h3>Generador de encabezado del proyecto (4.2) <span class="help-q" data-tip="Rellena los datos y genera el encabezado inicial conforme a la norma.">?</span></h3>
+    <div class="grid" id="campos-encabezado"></div>
+    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" onclick="generarEncabezado()">Generar encabezado</button><button class="btn secondary" onclick="copiarEncabezado()">Copiar</button></div>
+    <textarea id="hOut" rows="14" style="width:100%;margin-top:10px;font-family:monospace;font-size:12px"></textarea>
+  </div>
+</section>
+
+<!-- 2-8 SECCIONES DE CONTENIDO -->
+<section id="memoria" class="panel hidden"><div class="card"><h3>6. Memoria</h3><div id="memoriaCapitulos"></div></div></section>
+<section id="anexos" class="panel hidden"><div class="card"><h3>7. Anexos</h3><div id="anexosContenido"></div></div></section>
+<section id="planos" class="panel hidden"><div class="card"><h3>8. Planos</h3><div id="planosContenido"></div></div></section>
+<section id="pliego" class="panel hidden"><div class="card"><h3>9. Pliego de condiciones</h3><div id="pliegoContenido"></div></div></section>
+<section id="medpres" class="panel hidden"><div class="card"><h3>10. Mediciones</h3><div id="medicionesContenido"></div><h3 style="margin-top:14px">11. Presupuesto</h3><div id="presupuestoContenido"></div></div></section>
+<section id="normas" class="panel hidden"><div class="card"><h3>2. Normas para consulta</h3><div id="normasContenido"></div></div></section>
+<section id="glosario" class="panel hidden"><div class="card"><h3>3. Definiciones</h3><div id="glosarioContenido"></div></div></section>
+
+<!-- 9. VERIFICADOR -->
+<section id="verificador" class="panel hidden">
+  <div class="card">
+    <h3>Verificador de completitud <span class="help-q" data-tip="Marca los elementos incluidos en tu proyecto. El porcentaje se calcula por bloque y total.">?</span></h3>
+    <div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="recargarVerificador()">Recalcular</button><button class="btn btn-sm secondary" onclick="resetVerificador()">Desmarcar todo</button></div>
+    <div id="verifRes" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- 10. DOCUMENTACIÓN -->
+<section id="docs" class="panel hidden">
+  <div class="card">
+    <h3>Lista de control de documentación <span class="help-q" data-tip="Checklist imprimible. Tu progreso se guarda en tu navegador.">?</span></h3>
+    <div style="display:flex;gap:8px"><button class="btn btn-sm secondary" onclick="window.print()">Imprimir</button><button class="btn btn-sm secondary" onclick="resetChecks()">Desmarcar todo</button></div>
+    <div id="checklist" class="checklist" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<p class="small" style="margin-top:14px">Herramienta de apoyo técnico y didáctico. No sustituye a la norma UNE 157001:2014 ni a la interpretación del colegio profesional o la Administración competente. Verifica siempre la edición vigente.</p>
+
+<script>window.sessionToken = {{ session_token|tojson }};</script>
+<script src="/static/une.js"></script>
+{% endblock %}

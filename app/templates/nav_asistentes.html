@@ -1,0 +1,11 @@
+<div class="row" style="margin-bottom:10px">
+  <div class="col" style="flex:1 1 auto">
+    <a href="{{ '/demo' if session_token == 'demo' else '/tools' }}?session={{ session_token }}" class="btn btn-sm" style="text-decoration:none">← Volver a herramientas</a>
+  </div>
+</div>
+<div class="tabs5">
+  <a href="{{ '/demo/rebt' if session_token == 'demo' else '/tools/rebt' }}?session={{ session_token }}" class="{{ 'active' if current == 'rebt' else '' }}">⚡ Asistente REBT</a>
+  <a href="{{ '/demo/paca' if session_token == 'demo' else '/tools/paca' }}?session={{ session_token }}" class="{{ 'active' if current == 'paca' else '' }}">⚖️ Asistente PACA</a>
+  <a href="{{ '/demo/une' if session_token == 'demo' else '/tools/une' }}?session={{ session_token }}" class="{{ 'active' if current == 'une' else '' }}">📐 Asistente UNE 157001</a>
+  <a href="{{ '/demo/convertidor' if session_token == 'demo' else '/tools/convertidor' }}?session={{ session_token }}" class="{{ 'active' if current == 'convertidor' else '' }}">📄 Archivo → Markdown</a>
+</div>

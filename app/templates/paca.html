@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Asistente PACA — Ley 20/2009{% endblock %}
+{% block header_title %}⚖️ Asistente PACA — Clasificación normativa y licencias ambientales{% endblock %}
+{% block header_sub %}Ley 20/2009 de prevención y control ambiental de las actividades (Cataluña){% endblock %}
+{% block content %}
+{% include "nav_asistentes.html" %}
+
+<div class="tabs5" role="tablist">
+  <button class="tab active" data-tab="clasificador" onclick="mostrar('clasificador')">1. Clasificador</button>
+  <button class="tab" data-tab="anexos" onclick="mostrar('anexos')">2. Anexos PACA</button>
+  <button class="tab" data-tab="documentacion" onclick="mostrar('documentacion')">3. Documentación</button>
+  <button class="tab" data-tab="acerca" onclick="mostrar('acerca')">4. Acerca</button>
+</div>
+
+<!-- CLASIFICADOR -->
+<section id="clasificador" class="panel active">
+  <div class="card">
+    <label>Tipo de proyecto <span class="help-q" data-tip="La Ley PACA regula actividades empresariales/industriales con incidencia ambiental. Las instalaciones técnicas se legalizan por su normativa sectorial.">?</span></label>
+    <select id="tipoProyecto" onchange="cambiarTipo()">
+      <option value="">— Selecciona —</option>
+      <option value="actividad">Actividad empresarial / industrial</option>
+      <option value="instalacion">Instalación técnica</option>
+    </select>
+    <p id="msgTipo" class="small"></p>
+  </div>
+
+  <div id="bloqueInstalacion" class="card hidden">
+    <h3>Instalaciones técnicas</h3>
+    <p class="small">Las instalaciones técnicas no se clasifican por PACA: se legalizan por su normativa técnica/industrial. Si la instalación forma parte de una actividad industrial, clasifica la actividad.</p>
+  </div>
+
+  <div id="bloqueActividad" class="card hidden">
+    <div class="grid">
+      <div><label>Sector</label><select id="sector" onchange="cargarActividades()"></select></div>
+      <div><label>Buscar actividad <span class="help-q" data-tip="Filtra por código (ej. 1.1), palabra (ej. cemento) o anexo.">?</span></label><input type="search" id="filtroAct" placeholder="Ej. 1.1, cemento, fundición..." oninput="cargarActividades()" /></div>
+    </div>
+    <label style="margin-top:10px">Actividad concreta</label>
+    <select id="actividad" size="8"></select>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn pri" onclick="clasificar()">Clasificar</button>
+      <button class="btn secondary" onclick="limpiar()">Limpiar</button>
+    </div>
+  </div>
+  <div id="resultado" class="card hidden"></div>
+</section>
+
+<!-- ANEXOS -->
+<section id="anexos" class="panel hidden">
+  <div class="card">
+    <h3>Explorador de los anexos PACA <span id="contadorAnexo" class="small"></span></h3>
+    <div class="grid">
+      <div><label>Buscar</label><input type="search" id="busquedaAnexo" placeholder="Buscar por texto o código..." oninput="renderAnexos()" /></div>
+      <div><label>Anexo</label><select id="filtroAnexo" onchange="renderAnexos()"></select></div>
+      <div><label>Régimen</label><select id="filtroRegimen" onchange="renderAnexos()"></select></div>
+    </div>
+    <ul id="listaAnexo" style="margin-top:12px;max-height:480px;overflow:auto;padding-left:18px"></ul>
+  </div>
+</section>
+
+<!-- DOCUMENTACIÓN -->
+<section id="documentacion" class="panel hidden">
+  <div class="card">
+    <h3>Documentación mínima por régimen</h3>
+    <p class="small">Marca los documentos a medida que los tengas preparados (artículos 18, 40 y 49 de la Ley 20/2009).</p>
+    <div class="grid" id="doc-cards"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn secondary" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
+      <button class="btn secondary" onclick="resetChecks()">Reiniciar marcas</button>
+    </div>
+  </div>
+</section>
+
+<!-- ACERCA -->
+<section id="acerca" class="panel hidden">
+  <div class="card">
+    <h3>Acerca de esta herramienta</h3>
+    <p class="small">Asistente educativo para Proyectos de Ingeniería. Clasifica actividades según la Ley 20/2009 (PACA) y lista la documentación mínima por régimen.</p>
+    <h3 style="margin-top:12px">Regímenes de intervención (art. 7)</h3>
+    <ul>
+      <li><strong>Autorización ambiental (Anexos I.1 e I.2)</strong>: mayor impacto. Generalitat. Incluye evaluación de impacto.</li>
+      <li><strong>Declaración de impacto ambiental con autorización sustantiva (Anexo I.3)</strong>: evaluada en el procedimiento sectorial.</li>
+      <li><strong>Licencia ambiental (Anexo II)</strong>: impacto medio. Ayuntamiento.</li>
+      <li><strong>Comunicación ambiental (Anexo III)</strong>: menor impacto. Comunicación previa al ayuntamiento.</li>
+    </ul>
+    <h3 style="margin-top:12px">Referencias</h3>
+    <ul>
+      <li>Ley 20/2009, de 4 de diciembre, de prevención y control ambiental de las actividades (PACA). BOE núm. 12, 14-01-2010.</li>
+      <li>Apuntes de Proyectos de Ingeniería — Tipologías y clasificación de proyectos.</li>
+    </ul>
+    <p class="small" style="margin-top:12px">Herramienta de apoyo educativo. La clasificación definitiva corresponde a la administración competente; consulta siempre la normativa vigente.</p>
+  </div>
+</section>
+
+<script>window.sessionToken = {{ session_token|tojson }};</script>
+<script src="/static/paca.js"></script>
+{% endblock %}

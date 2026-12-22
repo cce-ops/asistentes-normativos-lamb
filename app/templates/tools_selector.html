@@ -5,37 +5,49 @@
 {% block header_sub %}Elige la herramienta que quieres usar{% endblock %}
 {% block content %}
 <div class="card">
-  <div style="font-size:14px;font-weight:700;margin-bottom:10px">📚 Asistentes normativos</div>
-  <div class="grid">
-    <div class="card" style="padding:0">
-      <div style="padding:16px;border-bottom:1px solid #e5e7eb"><strong style="font-size:14px">⚡ Asistente REBT</strong></div>
-      <div style="padding:12px 16px;font-size:12.5px;color:#6b7280">RD 842/2002: cargas y cuadro, protecciones y tierra, documentación e inspecciones, recargo y vehículo eléctrico, sección de cable y admisibilidad.</div>
-      <div style="padding:12px 16px"><a href="{{ base }}/rebt?session={{ session_token }}" class="btn pri btn-sm" style="text-decoration:none;display:inline-block">Abrir Asistente REBT</a></div>
-    </div>
-    <div class="card" style="padding:0">
-      <div style="padding:16px;border-bottom:1px solid #e5e7eb"><strong style="font-size:14px">⚖️ Asistente PACA</strong></div>
-      <div style="padding:12px 16px;font-size:12.5px;color:#6b7280">Ley 20/2009: clasificación de actividades, licencias ambientales y anexos.</div>
-      <div style="padding:12px 16px"><a href="{{ base }}/paca?session={{ session_token }}" class="btn pri btn-sm" style="text-decoration:none;display:inline-block">Abrir Asistente PACA</a></div>
-    </div>
-    <div class="card" style="padding:0">
-      <div style="padding:16px;border-bottom:1px solid #e5e7eb"><strong style="font-size:14px">📐 Asistente UNE 157001:2014</strong></div>
-      <div style="padding:12px 16px;font-size:12.5px;color:#6b7280">Estructura documental, verificador de contenidos, checklist y encabezado del proyecto.</div>
-      <div style="padding:12px 16px"><a href="{{ base }}/une?session={{ session_token }}" class="btn pri btn-sm" style="text-decoration:none;display:inline-block">Abrir Asistente UNE</a></div>
-    </div>
-  </div>
+  {% set tool_meta = {
+    "rebt": {"icon": "⚡", "desc": "RD 842/2002: cargas y cuadro, protecciones y tierra, documentación e inspecciones, recargo y vehículo eléctrico, sección de cable y admisibilidad.", "section": "normativos"},
+    "paca": {"icon": "⚖️", "desc": "Ley 20/2009: clasificación de actividades, licencias ambientales y anexos.", "section": "normativos"},
+    "une": {"icon": "📐", "desc": "Estructura documental, verificador de contenidos, checklist y encabezado del proyecto.", "section": "normativos"},
+    "convertidor": {"icon": "📄", "desc": "Sube un PDF, Word o PowerPoint y conviértelo a Markdown con MarkItDown, sin APIs ni claves.", "section": "utilidades"},
+  } %}
 
-  <div style="font-size:14px;font-weight:700;margin:18px 0 10px">📄 Utilidades documentales</div>
+  {% set secciones = {
+    "normativos": {"title": "📚 Asistentes normativos", "tools": []},
+    "utilidades": {"title": "📄 Utilidades documentales", "tools": []},
+  } %}
+  {% for t in tools %}
+    {% set m = tool_meta.get(t.tool_id, {"icon": "📦", "desc": t.label, "section": "utilidades"}) %}
+    {% set _ = secciones[m.section].tools.append({"t": t, "m": m}) %}
+  {% endfor %}
+
+  {% for sec_key, sec in secciones.items() %}
+    {% if sec.tools | length > 0 %}
+  <div class="selector-section-title" style="{% if not loop.first %}margin-top:18px{% endif %}">{{ sec.title }}</div>
   <div class="grid">
+    {% for item in sec.tools %}
     <div class="card" style="padding:0">
-      <div style="padding:16px;border-bottom:1px solid #e5e7eb"><strong style="font-size:14px">📄 Archivo → Markdown</strong></div>
-      <div style="padding:12px 16px;font-size:12.5px;color:#6b7280">Sube un PDF, Word o PowerPoint y conviértelo a Markdown con MarkItDown, sin APIs ni claves.</div>
-      <div style="padding:12px 16px"><a href="{{ base }}/convertidor?session={{ session_token }}" class="btn pri btn-sm" style="text-decoration:none;display:inline-block">Abrir Archivo → Markdown</a></div>
+      <div style="padding:16px;border-bottom:1px solid #e5e7eb"><strong style="font-size:14px">{{ item.m.icon }} {{ item.t.label }}</strong></div>
+      <div style="padding:12px 16px;font-size:12.5px;color:#6b7280">{{ item.m.desc }}</div>
+      <div style="padding:12px 16px">
+        <a href="{{ base }}/{{ item.t.tool_id }}?session={{ session_token }}" class="btn pri btn-sm" style="text-decoration:none;display:inline-block">Abrir {{ item.t.label }}</a>
+        {% if is_instructor and session_token != 'demo' %}
+          <span class="badge {% if item.t.visible_for_students %}bg-alta{% else %}bg-baja{% endif %}">
+            {% if item.t.visible_for_students %}visible{% else %}oculto{% endif %} para alumnado
+          </span>
+        {% endif %}
+      </div>
     </div>
+    {% endfor %}
   </div>
+  {% endif %}
+  {% endfor %}
 
   {% if is_instructor and session_token != 'demo' %}
   <div class="okbox" style="margin-top:12px">
-    <strong>Profesorado:</strong> desde el <a href="/dashboard?session={{ session_token }}" style="color:var(--primary);text-decoration:underline">panel de control</a> puedes ver el roster, calificar y enviar notas a Atenea.
+    <strong>Profesorado:</strong> desde el
+    <a href="/admin?session={{ session_token }}" style="color:var(--primary);text-decoration:underline">consola de administración</a>
+    puedes ocultar/mostrar herramientas para el alumnado.
   </div>
   {% endif %}
 </div>

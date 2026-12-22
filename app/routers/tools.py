@@ -32,6 +32,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from .. import sessions
+from .. import db
 from ..tools import converter as conv
 from ..tools import paca_logic as P
 from ..tools import rebt_data as D
@@ -42,18 +43,50 @@ router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 
 
-def _ctx(request: Request, demo: bool, current: str | None = None) -> dict:
+def _ctx(request: Request, demo: bool = False, current: str | None = None) -> dict:
     if demo:
         token, is_instructor = "demo", True
+        consumer_guid = ""
+        resource_link_id = ""
     else:
         session = sessions.resolve_session(request)
         token = session["token"]
         is_instructor = bool(session["is_instructor"])
+        consumer_guid = session["consumer_guid"]
+        resource_link_id = session["resource_link_id"]
     return {
         "session_token": token,
         "is_instructor": is_instructor,
         "current": current,
+        "consumer_guid": consumer_guid,
+        "resource_link_id": resource_link_id,
     }
+
+
+def _visible_tools(ctx: dict) -> list[dict]:
+    """Devuelve la lista de herramientas filtrada por visibilidad para el alumnado."""
+    tools = db.bloque2_tool_list()
+    visible = []
+    for t in tools:
+        vis = db.is_tool_visible_for_students(
+            t["tool_id"], "", ctx["consumer_guid"], ctx["resource_link_id"]
+        )
+        if ctx["is_instructor"] or vis:
+            t["visible_for_students"] = vis
+            visible.append(t)
+    return visible
+
+
+def _check_tool_visible(request: Request, tool_id: str):
+    """Si el usuario es alumno y la herramienta no es visible, lanza 403."""
+    ctx = _ctx(request)
+    if ctx["is_instructor"]:
+        return
+    if not db.is_tool_visible_for_students(
+        tool_id, "", ctx["consumer_guid"], ctx["resource_link_id"]
+    ):
+        from fastapi import HTTPException
+        raise HTTPException(status_code=403, detail="Esta herramienta está oculta para el alumnado.")
 
 
 # ===========================================================================
@@ -62,12 +95,16 @@ def _ctx(request: Request, demo: bool, current: str | None = None) -> dict:
 
 @router.get("/tools", response_class=HTMLResponse)
 def tools_selector(request: Request):
-    return templates.TemplateResponse(request, "tools_selector.html", _ctx(request, False))
+    ctx = _ctx(request, False)
+    ctx["tools"] = _visible_tools(ctx)
+    return templates.TemplateResponse(request, "tools_selector.html", ctx)
 
 
 @router.get("/demo", response_class=HTMLResponse)
 def demo_selector(request: Request):
-    return templates.TemplateResponse(request, "tools_selector.html", _ctx(request, True))
+    ctx = _ctx(request, True)
+    ctx["tools"] = _visible_tools(ctx)
+    return templates.TemplateResponse(request, "tools_selector.html", ctx)
 
 
 # ===========================================================================
@@ -81,6 +118,7 @@ def rebt_demo_page(request: Request):
 
 @router.get("/tools/rebt", response_class=HTMLResponse)
 def rebt_tools_page(request: Request):
+    _check_tool_visible(request, "rebt")
     return templates.TemplateResponse(request, "rebt.html", _ctx(request, False, "rebt"))
 
 
@@ -197,6 +235,7 @@ def paca_demo_page(request: Request):
 
 @router.get("/tools/paca", response_class=HTMLResponse)
 def paca_tools_page(request: Request):
+    _check_tool_visible(request, "paca")
     return templates.TemplateResponse(request, "paca.html", _ctx(request, False, "paca"))
 
 
@@ -275,6 +314,7 @@ def une_demo_page(request: Request):
 
 @router.get("/tools/une", response_class=HTMLResponse)
 def une_tools_page(request: Request):
+    _check_tool_visible(request, "une")
     return templates.TemplateResponse(request, "une.html", _ctx(request, False, "une"))
 
 
@@ -389,6 +429,7 @@ def convertidor_demo_page(request: Request):
 
 @router.get("/tools/convertidor", response_class=HTMLResponse)
 def convertidor_tools_page(request: Request):
+    _check_tool_visible(request, "convertidor")
     return templates.TemplateResponse(request, "convertidor.html", _ctx(request, False, "convertidor"))
 
 
